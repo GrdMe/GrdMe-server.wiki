@@ -1,59 +1,8 @@
 # Registration
-## Request a verification code
 
-```
-GET /v1/accounts/{transport}/code/{number}
-```
-The client requests an SMS or Voice verification code for the client's PSTN number.
+## Registering a GCM id (google cloud messaging)
+See link <https://developers.google.com/web/updates/2015/03/push-notifications-on-the-open-web?hl=en>
 
-1. `transport` is the string `sms` or `voice`, depending on how the client would like a verification code delivered.
-2. `number` is the client's PSTN number.
-
-##### Returns:
-
-1. `200` request was processed successfully.
-2. `400` badly formatted `number`.
-3. `415` invalid `transport`.
-4. `413` rate limit exceeded. Too many requests.
-
-## Confirm a verification code
-
-```
-PUT /v1/acccounts/code/{verification_code}
-Authorization: Basic {basic_auth}
-
-{
-  "signalingKey" : "{base64_encoded_52_byte_key}",
-  "supportsSms" : false,
-  "registrationId" : "{14-bit number}"
-}
-```
-The client submits the verification code it received via voice or SMS to the server for confirmation.
-
-1. `verification_code` is the code it received via voice or SMS, numeric only.
-2. `basic_auth` are the authorization credentials the client would like to create. These are in the form of `Base64({number}:{password})`, where `number` is the client's verified PSTN number and `password` is a randomly generated 16 byte ASCII string.
-3. `signalingKey` is a randomly generated 32 byte AES key and a 20 byte HMAC-SHA1 MAC key, concatenated together and Base64 encoded.
-4. `supportsSms` indicates whether a client supports SMS as a transport.
-5. `registrationId` is a 14 bit integer that's randomly generated at client install time. This will be used for clients to detect whether an app has reinstalled and lost their session state.
-
-##### Returns:
-
-1. `200` account successfully verified.
-1. `401` badly formatted `basic_auth`.
-1. `403` incorrect `verification_code`.
-1. `413` rate limit exceeded.
-1. `417` number already registered.
-
-## Registering an APN or GCM id
-```
-PUT /v1/accounts/apn/
-Authorization: Basic {basic_auth}
-
-{
-  apnRegistrationId: "{apn_registration_id}"
-}
-```
-or
 ```
 PUT /v1/accounts/gcm/
 Authorization: Basic {basic_auth}
@@ -64,8 +13,9 @@ Authorization: Basic {basic_auth}
 ```
 The client submits its APN or GCM push registration ID.
 
-1. `basic_auth` is the client's authorization credentials (see above).
-1. `gcm_registration_id` or `apn_registration_id` is the client's registration ID.
+1. `basic_auth` are the authorization credentials of the client. These are in the form of `Base64({signature}:{null})`, where `signature` a signature of the JSON object that composes the body of the request created using the clients long term private key.
+1. `gcm_registration_id` is the client's registration ID.
+
 ###### Returns:
 
 1. `200` request succeeded.
@@ -105,33 +55,7 @@ Authorization: Basic {basic_auth}
 1. `415` badly formatted JSON.
 
 ## Getting a contact intersection
-
-```
-PUT /v1/directory/tokens
-Authorization: Basic {basic_auth}
-{
-  "contacts": [ "{token}", "{token}", ..., "{token}" ]
-}
-```
-1. `token` is Base64(SHA1(E164number)[0:10]) without Base64 padding.
-
-##### Returns:
-
-1. `400` badly formatted token(s).
-1. `401` invalid authentication credentials.
-1. `415` badly formatted JSON.
-1. `200` request succeeded. The structure below is returned.
-```
-{
-  contacts: [{token="{token}", relay="{relay}", supportsSms="true"},
-             {token="{token}"},
-             ...,
-             {token="tokenN", relay="{relay}"}]
-}
-```
-1. `token` is Base64(SHA1(E164number)[0:10]) without Base64 padding.
-1. `relay` is the name of a federated node which this contact is associated with.
-1. `supportsSms` indicates that the contact supports the SMS transport.
+### (not needed)
 
 At this point the client should be fully registered.
 
@@ -177,12 +101,10 @@ message PushMessageContent {
 If a client does not have an existing session with a recipient, the client will need to retrieve a PreKey for the recipient in order to start one.
 
 ```
-GET /v1/keys/{number}/{device_id}?relay={relay}
+GET /v1/keys/{identity_key}/
 Authorization: Basic {basic_auth}
 ```
-1. `number` is the number of the recipient.
-1. `device_id` is the device id of the recipient, or * for all devices.
-1. `relay` (optional) is the federated relay the recipient is associated with. The relay param should only be included if the destination is at a federated node other than the sender.
+1. `identity_key` is a Curve25519 public key with a leading byte of `0x05` to indicate its type that belongs to the user who's key you are fetching. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
 
 ##### Returns:
 
@@ -194,10 +116,9 @@ Authorization: Basic {basic_auth}
 {
   "keys" : [
     {
-      "deviceId": {device_id},
       "keyId": {key_id},
       "publicKey": "{public_key}",
-      "identityKey": "{public_key}"    
+      "identityKey": "{identity_key}"    
     },
     ...
   ]
@@ -206,27 +127,27 @@ Authorization: Basic {basic_auth}
 ## Submitting a message
 
 ```
-PUT /v1/messages/{destination_number}
+PUT /v1/messages/{destination_group_id}
 Authorization Basic {basic_auth}
 
 {
-  relay: "{relay}",
   messages: [{
                type: {type},
-               destinationDeviceId: {destination_device_id},
-               destinationRegistrationId: {destination_registration_id},
-               body: "{base64_encoded_message_body}", // Encrypted PushMessageContent
-               timestamp: "{time_sent_millis_since_epoc}"
+               body: "{enc(enc(message))}", // Encrypted PushMessageContent
+               nonce: "{nonce}",
+               pfsKeys: {
+                          
+                        }
               },
              ...,
              ]
 }
 ```
-1. `destination_number` is the PSTN number of the message recipient.
-1. `relay` (optional) is the relay the message recipient is registered with.
+1. `destination_group_id` is the unique id of the group in which the message was sent
+1. `identity_key` is a Curve25519 public key with a leading byte of `0x05` to indicate its type that belongs to the user who's key you are fetching. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
 1. `type` is the type of message. Supported types are enumerated below.
-1. `destination_device_id` is the target device the message corresponds to for the `destination_number`.
-1. `body` is the Base64 encoded (without padding) and encrypted `PushMessageContent` (above).
+1. `body` consists of the message which is encrypted with a symmetric algorithm, and then encrypted again with the pfs key
+1. `nonce` is the unique identifier of the message.
 1. `timestamp_sent_millis_since_epoch` is the timestamp of the message in millis since the epoch.
 
 ##### Returns:
