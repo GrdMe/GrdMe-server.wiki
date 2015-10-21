@@ -159,6 +159,7 @@ Authorization Basic {basic_auth}
 1. `413` rate limit exceeded.
 1. `415` badly formatted JSON.
 1. `200` request succeeded.
+
 ##### 409 Mismatched Devices:
 
 This return code indicates that the devices in `messages` do not match the registered devices for `destination_number`. The response body indicates the mismatch:
