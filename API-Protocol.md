@@ -137,7 +137,7 @@ Authorization Basic {basic_auth}
                body: "{enc(enc(message))}", // Encrypted PushMessageContent
                nonce: "{nonce}",
                pfsKeys: {
-                          
+                          TO-DO
                         }
               },
              ...,
@@ -149,7 +149,6 @@ Authorization Basic {basic_auth}
 1. `type` is the type of message. Supported types are enumerated below.
 1. `body` consists of the message which is encrypted with a symmetric algorithm, and then encrypted again with the pfs key
 1. `nonce` is the unique identifier of the message.
-1. `timestamp_sent_millis_since_epoch` is the timestamp of the message in millis since the epoch.
 
 ##### Returns:
 
