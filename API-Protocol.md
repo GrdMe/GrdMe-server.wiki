@@ -61,7 +61,7 @@ Authorization: Basic {basic_auth}
 At this point the client should be fully registered.
 
 # Sending Messages
-## Message Format
+## Message Format (Needs Revision)
 
 Messages bodies sent and received by clients are a protocol buffer structure:
 
@@ -125,7 +125,7 @@ Authorization: Basic {basic_auth}
   ]
 }
 ```
-## Submitting a message
+## Submitting a message (Needs Revision)
 
 ```
 PUT /v1/messages/{destination_group_id}
