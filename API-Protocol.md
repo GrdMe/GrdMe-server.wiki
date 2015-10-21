@@ -11,7 +11,7 @@ Authorization: Basic {basic_auth}
   gcmRegistrationId: "{gcm_registration_id}"
 }
 ```
-The client submits its APN or GCM push registration ID.
+The client submits its GCM push registration ID.
 
 1. `basic_auth` are the authorization credentials of the client. These are in the form of `Base64({signature}:{null})`, where `signature` a signature of the JSON object that composes the body of the request created using the clients long term private key.
 1. `gcm_registration_id` is the client's registration ID.
