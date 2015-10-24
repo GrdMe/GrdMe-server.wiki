@@ -1,20 +1,22 @@
 # Registration
 
-## Registering a GCM id (google cloud messaging)
-See link <https://developers.google.com/web/updates/2015/03/push-notifications-on-the-open-web?hl=en>
+## Registering a push id
 
 ```
-PUT /v1/accounts/gcm/
-Authorization: Basic {basic_auth}
+PUT /v1/accounts/push/
+//Authorization (signature)
 
 {
-  gcmRegistrationId: "{gcm_registration_id}"
+  signature: "{signature}",
+  body: {
+         pushRegistrationId: "{push_registration_id}"
+  }
 }
 ```
-The client submits its GCM push registration ID.
+The client submits its push registration ID.
 
-1. `basic_auth` are the authorization credentials of the client. These are in the form of `Base64({signature}:{null})`, where `signature` a signature of the JSON object that composes the body of the request created using the clients long term private key.
-1. `gcm_registration_id` is the client's registration ID.
+1. `signature` is signature of the JSON object that composes the body of the request created using the clients elliptic curve long term private key.
+1. `push_registration_id` is the client's registration ID.
 
 ###### Returns:
 
@@ -24,29 +26,37 @@ The client submits its GCM push registration ID.
 
 To unregister from the server, send the same request with method DELETE.
 
-## Registering prekeys
+## Registering Prekeys
 
 ```
-PUT /v1/keys/ 
-Authorization: Basic {basic_auth}
+PUT /v1/keys/
+//Authorization (signature)
 
 {
-  lastResortKey : {
-                   keyId: 0xFFFFFF
-                   publicKey: "{public_key}"
-                   identityKey: "{identity_key}"
-                  },
-   keys: [
-         {
-          keyId: {key_id},
-          publicKey: "{public_key}",
-          identityKey: "{identity_key}"
-         },
-         ...]
+  signature : "{signature}" //signed by identity key
+  body : {
+          lastResortKey : {
+                           keyId: 0xFFFFFF
+                           publicKey: "{public_key}"
+                           identityKey: "{identity_key}"
+                           deviceIdKey : "{device_id_key}"
+                          },
+           keys: [
+                 {
+                  keyId: {key_id},
+                  publicKey: "{public_key}",
+                  identityKey: "{identity_key}"
+                  deviceIdKey : "{device_id_key}"
+                 },
+                 ...]
+         }
 }
 ```
+//DB note: keep last resort & keys in separate places. look for keys first
+
+1. `signature` is signature of the JSON object that composes the body of the request created using the clients elliptic curve long term private key.
 1. `public_key` is a randomly generated Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==).
-1. `identity_key` is a Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
+1. `identity_key` (long term key) is a Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
 1. `key_id` each prekey has a unique 24bit identifier. The last resort key is always 0xFFFFFF.
 
 ##### Returns:
@@ -57,11 +67,12 @@ Authorization: Basic {basic_auth}
 
 ## Getting a contact intersection
 ### (not needed)
+//come back. Needed for federated servers
 
 At this point the client should be fully registered.
 
 # Sending Messages
-## Message Format (Needs Revision)
+## Message Format (needs revision)
 
 Messages bodies sent and received by clients are a protocol buffer structure:
 
@@ -102,8 +113,15 @@ message PushMessageContent {
 If a client does not have an existing session with a recipient, the client will need to retrieve a PreKey for the recipient in order to start one.
 
 ```
-GET /v1/keys/{identity_key}/
-Authorization: Basic {basic_auth}
+GET /v1/keys/
+//Authorization (signature)
+{
+    signature : "{signature}" //signed by identity key
+    body : {
+            identityKey : "{identity_key}",
+            deviceIdKey : "{device_id_key}"
+           }
+}
 ```
 1. `identity_key` is a Curve25519 public key with a leading byte of `0x05` to indicate its type that belongs to the user who's key you are fetching. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
 
@@ -119,36 +137,40 @@ Authorization: Basic {basic_auth}
     {
       "keyId": {key_id},
       "publicKey": "{public_key}",
-      "identityKey": "{identity_key}"    
+      "identityKey": "{identity_key}",
+      "deviceIdKey" : "{device_key}"    
     },
     ...
   ]
 }
 ```
-## Submitting a message (Needs Revision)
+## Submitting a message (needs revision)
 
 ```
 PUT /v1/messages/{destination_group_id}
-Authorization Basic {basic_auth}
+//Authorization (signature)
 
 {
+  signature : "{signature}" //signed by identity key
   messages: [{
-               type: {type},
-               body: "{enc(enc(message))}", // Encrypted PushMessageContent
-               nonce: "{nonce}",
-               pfsKeys: {
-                          TO-DO
-                        }
+               header: [
+                    {
+                    deviceIdKey : "{device_id_key}", //different per recipient
+                    messageHeader: "{message_header}" //server doesn't care about contents
+                    },
+                    ...
+               ]    
+               body: "{enc(enc(message))}", //server doesn't care about contents
               },
              ...,
              ]
 }
 ```
-1. `destination_group_id` is the unique id of the group in which the message was sent
+1. `device_id_key`is the unique id of the device to which the message is being sent
 1. `identity_key` is a Curve25519 public key with a leading byte of `0x05` to indicate its type that belongs to the user who's key you are fetching. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
 1. `type` is the type of message. Supported types are enumerated below.
 1. `body` consists of the message which is encrypted with a symmetric algorithm, and then encrypted again with the pfs key
-1. `nonce` is the unique identifier of the message.
+
 
 ##### Returns:
 
