@@ -147,23 +147,26 @@ GET /v1/keys/
 ## Submitting a message (needs revision)
 
 ```
-PUT /v1/messages/{destination_group_id}
+PUT /v1/messages/
 //Authorization (signature)
 
 {
   signature : "{signature}" //signed by identity key
-  messages: [{
-               header: [
-                    {
-                    deviceIdKey : "{device_id_key}", //different per recipient
-                    messageHeader: "{message_header}" //server doesn't care about contents
-                    },
-                    ...
-               ]    
-               body: "{enc(enc(message))}", //server doesn't care about contents
-              },
-             ...,
-             ]
+  
+  body : {
+          messages: [{
+                       header: [
+                                {
+                                 deviceIdKey : "{device_id_key}", //different per recipient
+                                 messageHeader: "{message_header}" //server doesn't care about contents
+                                },
+                                ...
+                               ]    
+                       body: "{enc(enc(message))}", //server doesn't care about contents
+                     },
+                     ...,
+                    ]
+         }
 }
 ```
 1. `device_id_key`is the unique id of the device to which the message is being sent
