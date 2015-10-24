@@ -155,7 +155,7 @@ PUT /v1/messages/
   
   body : {
           messages: [{
-                       header: [
+                       headers: [
                                 {
                                  deviceIdKey : "{device_id_key}", //different per recipient
                                  messageHeader: "{message_header}" //server doesn't care about contents
