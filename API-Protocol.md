@@ -1,55 +1,27 @@
 # Registration
 
-## Registering a push id
+## Registering Prekeys (first time)
 
 ```
-PUT /v1/accounts/push/
-//Authorization (signature)
+PUT /v1/key/initial
+Authorization: initialAuth
+
 
 {
-  signature: "{signature}",
-  body: {
-         pushRegistrationId: "{push_registration_id}"
-  }
-}
-```
-The client submits its push registration ID.
-
-1. `signature` is signature of the JSON object that composes the body of the request created using the clients elliptic curve long term private key.
-1. `push_registration_id` is the client's registration ID.
-
-###### Returns:
-
-1. `200` request succeeded.
-1. `401` invalid authentication credentials.
-1. `415` badly formatted JSON.
-
-To unregister from the server, send the same request with method DELETE.
-
-## Registering Prekeys
-
-```
-PUT /v1/keys/
-//Authorization (signature)
-
-{
-  signature : "{signature}" //signed by identity key
-  body : {
-          lastResortKey : {
-                           keyId: 0xFFFFFF
-                           publicKey: "{public_key}"
-                           identityKey: "{identity_key}"
-                           deviceIdKey : "{device_id_key}"
-                          },
-           keys: [
-                 {
-                  keyId: {key_id},
-                  publicKey: "{public_key}",
-                  identityKey: "{identity_key}"
-                  deviceIdKey : "{device_id_key}"
-                 },
-                 ...]
-         }
+  lastResortKey : {
+                   keyId: 0xFFFFFF
+                   publicKey: "{public_key}"
+                   identityKey: "{identity_key}"
+                   deviceIdKey : "{device_id_key}"
+                  },
+   prekeys: [
+             {
+              keyId: {key_id},
+              publicKey: "{public_key}",
+              identityKey: "{identity_key}"
+              deviceIdKey : "{device_id_key}
+             },
+         ...]
 }
 ```
 //DB note: keep last resort & keys in separate places. look for keys first
@@ -64,6 +36,44 @@ PUT /v1/keys/
 1. `200` request succeeded.
 1. `401` invalid authentication credentials.
 1. `415` badly formatted JSON.
+
+## Update Prekeys (must already be registered)
+
+```
+PUT /v1/key/update/
+Authorization: auth
+
+
+{
+  lastResortKey : {
+                   keyId: 0xFFFFFF
+                   publicKey: "{public_key}"
+                   identityKey: "{identity_key}"
+                   deviceIdKey : "{device_id_key}"
+                  },
+   prekeys: [
+             {
+              keyId: {key_id},
+              publicKey: "{public_key}",
+              identityKey: "{identity_key}"
+              deviceIdKey : "{device_id_key}
+             },
+         ...]
+}
+```
+
+1. `signature` is signature of the JSON object that composes the body of the request created using the clients elliptic curve long term private key.
+1. `public_key` is a randomly generated Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==).
+1. `identity_key` (long term key) is a Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
+1. `key_id` each prekey has a unique 24bit identifier. The last resort key is always 0xFFFFFF.
+
+##### Returns:
+
+1. `200` request succeeded.
+1. `401` invalid authentication credentials.
+1. `415` badly formatted JSON.
+
+
 
 ## Getting a contact intersection
 ### (not needed)
@@ -119,7 +129,6 @@ GET /v1/keys/
     signature : "{signature}" //signed by identity key
     body : {
             identityKey : "{identity_key}",
-            deviceIdKey : "{device_id_key}"
            }
 }
 ```
@@ -133,14 +142,14 @@ GET /v1/keys/
 1. `200` request succeeded. The structure below is returned.
 ```
 {
-  "keys" : [
+  "prekeys" : [
     {
       "keyId": {key_id},
       "publicKey": "{public_key}",
       "identityKey": "{identity_key}",
       "deviceIdKey" : "{device_key}"    
     },
-    ...
+    ... //one perkey per device owned by <identityKey>
   ]
 }
 ```
