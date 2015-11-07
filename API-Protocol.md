@@ -171,7 +171,7 @@ PUT /v1/messages/
                                 },
                                 ...
                                ]    
-                       body: "{enc(enc(message))}", //server doesn't care about contents
+                       body: "{enc(enc(message))}", //server doesn't care about contents //is a string
                      },
                      ...,
                     ]
