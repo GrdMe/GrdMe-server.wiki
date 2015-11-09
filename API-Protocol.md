@@ -3,7 +3,7 @@
 ## Registering Prekeys (first time)
 
 ```
-PUT /v1/key/initial
+POST /api/v1/key/initial
 Authorization: initialAuth
 
 
@@ -24,7 +24,6 @@ Authorization: initialAuth
          ...]
 }
 ```
-//DB note: keep last resort & keys in separate places. look for keys first
 
 1. `signature` is signature of the JSON object that composes the body of the request created using the clients elliptic curve long term private key.
 1. `public_key` is a randomly generated Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==).
@@ -40,7 +39,7 @@ Authorization: initialAuth
 ## Update Prekeys (must already be registered)
 
 ```
-PUT /v1/key/update/
+PUT /api/v1/key/update/
 Authorization: auth
 
 
@@ -123,7 +122,7 @@ message PushMessageContent {
 If a client does not have an existing session with a recipient, the client will need to retrieve a PreKey for the recipient in order to start one.
 
 ```
-GET /v1/keys/
+GET /api/v1/key/
 //Authorization (signature)
 {
     signature : "{signature}" //signed by identity key
@@ -156,7 +155,7 @@ GET /v1/keys/
 ## Submitting a message (needs revision)
 
 ```
-PUT /v1/messages/
+PUT /api/v1/message/
 //Authorization (signature)
 
 {
