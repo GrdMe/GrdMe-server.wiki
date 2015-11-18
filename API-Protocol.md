@@ -159,22 +159,19 @@ PUT /api/v1/message/
 //Authorization (signature)
 
 {
-  signature : "{signature}" //signed by identity key
   
-  body : {
           messages: [{
                        headers: [
                                 {
-                                 deviceIdKey : "{device_id_key}", //different per recipient
-                                 messageHeader: "{message_header}" //server doesn't care about contents
+                                 recipient : "{identityKey|deviceId}", //string
+                                 messageHeader: "{message_header}" //protobuf
                                 },
                                 ...
                                ]    
-                       body: "{enc(enc(message))}", //server doesn't care about contents //is a string
+                       body: "{enc(enc(message))}", //protobuf
                      },
                      ...,
                     ]
-         }
 }
 ```
 1. `device_id_key`is the unique id of the device to which the message is being sent
