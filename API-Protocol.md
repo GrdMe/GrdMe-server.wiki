@@ -7,7 +7,8 @@ This api registers your long-term identity key, your device, and the device's pr
 POST /api/v1/key/initial
 Authorization: basic_auth
 
- <Prekeys protobuf structure>
+Body (application/octet-stream):
+    <Prekeys protobuf structure>
 ```
 
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
@@ -20,13 +21,14 @@ Authorization: basic_auth
 1. `415` badly formatted JSON.
 
 ## Update Prekeys (must already be registered)
-This api adds the prequels included in the body to an already registered device
+This api adds the prekeys included in the body to an already registered device
 
 ```
 PUT /api/v1/key/update/
 Authorization: basic_auth
 
- <Prekeys protobuf structure>
+Body (application/octet-stream):
+    <Prekeys protobuf structure>
 ```
 
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
@@ -56,6 +58,8 @@ If a client does not have an existing session with a recipient, the client will 
 ```
 GET /api/v1/key/
 Authorization: basic_auth
+
+Body (application/json):
 {
     identityKey : "{identity_key}"
 }
@@ -82,20 +86,20 @@ Authorization: basic_auth
 POST /api/v1/message/
 Authorization: basic_auth
 
+Body (application/json):
 {
-  
-          messages: [{
-                       headers: [
-                                {
-                                 recipient : "{identityKey|deviceId}", //string
-                                 messageHeader: "{message_header}" //protobuf
-                                },
-                                ...
-                               ]    
-                       body: "body", //protobuf
-                     },
-                     ...,
-                    ]
+  messages: [{
+               headers: [
+                        {
+                         recipient : "{identityKey|deviceId}", //string
+                         messageHeader: "{message_header}" //protobuf
+                        },
+                        ...
+                       ]    
+               body: "body", //protobuf
+             },
+             ...,
+            ]
 }
 ```
 1. The body consists of an array of messages
