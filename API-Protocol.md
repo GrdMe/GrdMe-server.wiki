@@ -7,9 +7,7 @@ This api registers your long-term identity key, your device, and the device's pr
 POST /api/v1/key/initial
 Authorization: basic_auth
 
-{
  <Prekeys protobuf structure>
-}
 ```
 
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
@@ -28,9 +26,7 @@ This api adds the prequels included in the body to an already registered device
 PUT /api/v1/key/update/
 Authorization: basic_auth
 
-{
  <Prekeys protobuf structure>
-}
 ```
 
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
@@ -72,19 +68,17 @@ Authorization: basic_auth
 1. `404` unknown/unregistered number.
 1. `200` request succeeded. The structure below is returned.
 ```
-{
  <Prekeys protobuf structure> 
-}
 ```
 
 1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures).
-    * In this response, the the `lastResortKey` field of the `Prekeys` protbuf will be null, and the `prequels` field will contain one perky for each device that belongs to the `identity_key`
+    * In this response, the the `lastResortKey` field of the `Prekeys` protbuf will be null, and the `prekeys` field will contain one prekey for each device that belongs to the `identity_key`
 
 ## Submitting a message (needs revision)
 
 ```
 POST /api/v1/message/
-//Authorization (signature)
+Authorization: basic_auth
 
 {
   
@@ -96,17 +90,17 @@ POST /api/v1/message/
                                 },
                                 ...
                                ]    
-                       body: "{enc(enc(message))}", //protobuf
+                       body: "body", //protobuf
                      },
                      ...,
                     ]
 }
 ```
-1. `device_id_key`is the unique id of the device to which the message is being sent
-1. `identity_key` is a Curve25519 public key with a leading byte of `0x05` to indicate its type that belongs to the user who's key you are fetching. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
-1. `type` is the type of message. Supported types are enumerated below.
-1. `body` consists of the message which is encrypted with a symmetric algorithm, and then encrypted again with the pfs key
-
+1. The body consists of an array of messages
+1. A message consists of an array of headers (one for each recipient of the message) and a body (one per message)
+1. `identityKey|deviceId` is the concatenation of a recipient's base64 encoded long-term public key, the '|' character, and the deviceId of the device to which this message is being sent.
+1. `message_header`is a protocol buffer that is unique to each recipient.
+1. `body` is a protocol buffer containing the encrypted message.
 
 ##### Returns:
 
