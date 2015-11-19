@@ -1,21 +1,19 @@
 # Registration
 
 ## Registering Prekeys (first time)
+This api registers your long-term identity key, your device, and the device's prekeys.
 
 ```
 POST /api/v1/key/initial
 Authorization: basic_auth
 
 {
- Prekeys protobuf structure
+ <Prekeys protobuf structure>
 }
 ```
 
 1. basic_auth credentials are described here
 1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures). The server expects the body to be of type `application/octet-stream`
-1. `public_key` is a randomly generated Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==).
-1. `identity_key` (long term key) is a Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
-1. `key_id` each prekey has a unique 24bit identifier. The last resort key is always 0xFFFFFF.
 
 ##### Returns:
 
@@ -24,34 +22,19 @@ Authorization: basic_auth
 1. `415` badly formatted JSON.
 
 ## Update Prekeys (must already be registered)
+This api adds the prequels included in the body to an already registered device
 
 ```
 PUT /api/v1/key/update/
 Authorization: basic_auth
 
-
 {
-  lastResortKey : {
-                   keyId: 0xFFFFFF
-                   publicKey: "{public_key}"
-                   identityKey: "{identity_key}"
-                   deviceIdKey : "{device_id_key}"
-                  },
-   prekeys: [
-             {
-              keyId: {key_id},
-              publicKey: "{public_key}",
-              identityKey: "{identity_key}"
-              deviceIdKey : "{device_id_key}
-             },
-         ...]
+ <Prekeys protobuf structure>
 }
 ```
 
-1. `signature` is signature of the JSON object that composes the body of the request created using the clients elliptic curve long term private key.
-1. `public_key` is a randomly generated Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==).
-1. `identity_key` (long term key) is a Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
-1. `key_id` each prekey has a unique 24bit identifier. The last resort key is always 0xFFFFFF.
+1. basic_auth credentials are described here
+1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures). The server expects the body to be of type `application/octet-stream`
 
 ##### Returns:
 
@@ -68,42 +51,6 @@ Authorization: basic_auth
 At this point the client should be fully registered.
 
 # Sending Messages
-## Message Format (needs revision)
-
-Messages bodies sent and received by clients are a protocol buffer structure:
-
-```
-message PushMessageContent {
-  message AttachmentPointer {
-    optional fixed64 id          = 1;
-    optional string  contentType = 2;
-    optional bytes   key         = 3;
-  }
-
-  message GroupContext {
-    enum Type {
-      UNKNOWN = 0;
-      UPDATE  = 1;
-      DELIVER = 2;
-      QUIT    = 3;
-    }
-    optional bytes             id      = 1;
-    optional Type              type    = 2;
-    optional string            name    = 3;
-    repeated string            members = 4;
-    optional AttachmentPointer avatar  = 5;
-  }
-
-  enum Flags {
-    END_SESSION = 1;
-  }
-
-  optional string            body        = 1;
-  repeated AttachmentPointer attachments = 2;
-  optional GroupContext      group       = 3;
-  optional Flags             flags       = 4;
-}
-```
 ## Getting a recipient's PreKey
 
 If a client does not have an existing session with a recipient, the client will need to retrieve a PreKey for the recipient in order to start one.
