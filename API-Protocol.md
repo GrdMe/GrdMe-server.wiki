@@ -40,18 +40,20 @@ Authorization: basic_auth
 
 
 
-## Getting a contact intersection
-### (not needed)
+## Adding device to identity key
+#### Not implemented yet, but planned for future support of multi-device
 //come back. Needed for federated servers
+```json
 
-At this point the client should be fully registered.
+````
+
 
 # Sending Messages
 ## Getting a recipient's PreKey
 
 If a client does not have an existing session with a recipient, the client will need to retrieve a PreKey for the recipient in order to start one.
 
-```
+```json
 GET /api/v1/key/
 Authorization: basic_auth
 {
