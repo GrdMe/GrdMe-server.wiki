@@ -25,8 +25,12 @@ message Prekeys {
 The `Prekeys` structure involves 3 nested structures (including itself). 
 
 1. The first `KeyPair` structure is the foundation of the other two structures. It consists of:
-
     1. a `public` key of type `bytes`
     1. a `private` key of type `bytes`
-    **NOTE: both fields are optional, so it is not required to share both parts of a key, this is just the most flexible structure
-1. The second `Prekey` structure represents a singular prekey. It consists of:
+    1. NOTE: both fields are optional, so it is not required to share both parts of a key, this is just the most flexible structure
+1. The second `Prekey` structure represents a single prekey. It consists of:
+    1. an `id` field of type `int32`
+    1. a `keyPair` field that is a `KeyPair` structure (described above)
+1. The third `Prekeys` structure represents a list of prekeys that the client sends to the server. It consists of:
+    1. a `lastResortKey` field that is  a `Prekey` structure (described above)
+    2. a `prekeys` field that is an array of `Prekey` structures
