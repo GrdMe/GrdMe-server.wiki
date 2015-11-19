@@ -1,6 +1,6 @@
 # Prekeys Protobuf
 ##### from /protobuf/keys.proto
-```
+```javascript
 package protoprekeys;
 
 // public/private keypair structure
