@@ -12,7 +12,7 @@ Authorization: basic_auth
 }
 ```
 
-1. basic_auth credentials are described here
+1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
 1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures). The server expects the body to be of type `application/octet-stream`
 
 ##### Returns:
@@ -33,7 +33,7 @@ Authorization: basic_auth
 }
 ```
 
-1. basic_auth credentials are described here
+1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
 1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures). The server expects the body to be of type `application/octet-stream`
 
 ##### Returns:
@@ -57,11 +57,12 @@ If a client does not have an existing session with a recipient, the client will 
 
 ```
 GET /api/v1/key/
-//Authorization basic_auth
+Authorization: basic_auth
 {
     identityKey : "{identity_key}"
 }
 ```
+1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
 1. `identity_key` is a base64 encoded Curve25519 public key that belongs to the user who's key you are fetching. Each client should have a single identity key generated at install time.
 
 ##### Returns:
@@ -72,17 +73,12 @@ GET /api/v1/key/
 1. `200` request succeeded. The structure below is returned.
 ```
 {
-  "prekeys" : [
-    {
-      "keyId": {key_id},
-      "publicKey": "{public_key}",
-      "identityKey": "{identity_key}",
-      "deviceIdKey" : "{device_key}"    
-    },
-    ... //one perkey per device owned by <identityKey>
-  ]
+ <Prekeys protobuf structure> 
 }
 ```
+
+1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures).
+    * In this response, the 
 ## Submitting a message (needs revision)
 
 ```
