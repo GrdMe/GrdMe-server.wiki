@@ -1,5 +1,5 @@
 # Prekeys Protobuf
-### from /protobuf/keys.proto
+##### from /protobuf/keys.proto
 ```
 package protoprekeys;
 
@@ -23,7 +23,9 @@ message Prekeys {
 }
 ```
 The `Prekeys` structure involves 3 nested structures (including itself). 
+
 1. The first `KeyPair` structure is the foundation of the other two structures. It consists of:
+
     1. a `public` key of type `bytes`
     1. a `private` key of type `bytes`
     **NOTE: both fields are optional, so it is not required to share both parts of a key, this is just the most flexible structure
