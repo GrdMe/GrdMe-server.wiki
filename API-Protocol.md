@@ -4,28 +4,15 @@
 
 ```
 POST /api/v1/key/initial
-Authorization: initialAuth
-
+Authorization: basic_auth
 
 {
-  lastResortKey : {
-                   keyId: 0xFFFFFF
-                   publicKey: "{public_key}"
-                   identityKey: "{identity_key}"
-                   deviceIdKey : "{device_id_key}"
-                  },
-   prekeys: [
-             {
-              keyId: {key_id},
-              publicKey: "{public_key}",
-              identityKey: "{identity_key}"
-              deviceIdKey : "{device_id_key}
-             },
-         ...]
+ Prekeys protobuf structure
 }
 ```
 
-1. `signature` is signature of the JSON object that composes the body of the request created using the clients elliptic curve long term private key.
+1. basic_auth credentials are described here
+1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures). The server expects the body to be of type `application/octet-stream`
 1. `public_key` is a randomly generated Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==).
 1. `identity_key` (long term key) is a Curve25519 public key with a leading byte of `0x05` to indicate its type. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
 1. `key_id` each prekey has a unique 24bit identifier. The last resort key is always 0xFFFFFF.
@@ -40,7 +27,7 @@ Authorization: initialAuth
 
 ```
 PUT /api/v1/key/update/
-Authorization: auth
+Authorization: basic_auth
 
 
 {
