@@ -78,11 +78,12 @@ Authorization: basic_auth
 ```
 
 1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures).
-    * In this response, the 
+    * In this response, the the `lastResortKey` field of the `Prekeys` protbuf will be null, and the `prequels` field will contain one perky for each device that belongs to the `identity_key`
+
 ## Submitting a message (needs revision)
 
 ```
-PUT /api/v1/message/
+POST /api/v1/message/
 //Authorization (signature)
 
 {
