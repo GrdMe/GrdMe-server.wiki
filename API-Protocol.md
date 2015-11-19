@@ -57,15 +57,12 @@ If a client does not have an existing session with a recipient, the client will 
 
 ```
 GET /api/v1/key/
-//Authorization (signature)
+//Authorization basic_auth
 {
-    signature : "{signature}" //signed by identity key
-    body : {
-            identityKey : "{identity_key}",
-           }
+    identityKey : "{identity_key}"
 }
 ```
-1. `identity_key` is a Curve25519 public key with a leading byte of `0x05` to indicate its type that belongs to the user who's key you are fetching. This is a total of 33 bytes, base64 encoded without padding (no ==). Each client should have a single identity key generated at install time.
+1. `identity_key` is a base64 encoded Curve25519 public key that belongs to the user who's key you are fetching. Each client should have a single identity key generated at install time.
 
 ##### Returns:
 
@@ -186,3 +183,4 @@ message IncomingPushMessageSignal {
   optional bytes  message      = 6; // Contains an encrypted PushMessageContent
 }
 ```
+# basic_auth
