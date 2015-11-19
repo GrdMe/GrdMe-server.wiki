@@ -41,10 +41,10 @@ Authorization: basic_auth
 
 
 ## Adding device to identity key
-#### Not implemented yet, but planned for future support of multi-device
-//come back. Needed for federated servers
-```json
-
+##### Not implemented yet, but planned for future support of multi-device
+```
+POST /api/v1/key/addDevice
+Authorization: basic_auth
 ````
 
 
@@ -53,7 +53,7 @@ Authorization: basic_auth
 
 If a client does not have an existing session with a recipient, the client will need to retrieve a PreKey for the recipient in order to start one.
 
-```json
+```
 GET /api/v1/key/
 Authorization: basic_auth
 {
@@ -134,46 +134,4 @@ This return code indicates that a target device has re-installed and the request
 ```
 ##Receiving a message
 
-APN clients will receive a push notification:
-
-```
-{
-  alert: "You have a new message!",
-  "m": "{payload}"
-}
-```
-GCM clients will receive a push notification:
-
-```
-{payload}
-```
-1. `payload` is a Base64 encoded (without padding) `IncomingPushMessageSignal`, which is encrypted and MAC'd using the `signalingKey` submitted during registration.
-Encrypted IncomingPushMessageSignal format:
-
-```
-struct {
-  opaque version[1];
-  opaque iv[16];
-  opaque ciphertext[...]; // The IncomingPushMessageSignal
-  opaque mac[10];
-}
-```
-The IncomingPushMessageSignal protocol buffer:
-```
-message IncomingPushMessageSignal {
-  enum Type {
-    UNKNOWN       = 0;
-    CIPHERTEXT    = 1;
-    KEY_EXCHANGE  = 2;
-    PREKEY_BUNDLE = 3;
-    PLAINTEXT     = 4;
-  }
-  optional Type   type         = 1;
-  optional string source       = 2;
-  optional uint32 sourceDevice = 7;
-  optional string relay        = 3;
-  optional uint64 timestamp    = 5;
-  optional bytes  message      = 6; // Contains an encrypted PushMessageContent
-}
-```
 # basic_auth
