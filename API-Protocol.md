@@ -99,6 +99,8 @@ Body (application/json):
 1. `401, not registered` invalid authentication credentials (identityKey & deviceId not registered)
 1. `401, badly formed credentials` invalid authentication credentials (basic_auth username & password missing or malformed)
 1. `401, revoked` invalid authentication credentials (identityKey revoked)
+1. `404` requested `identity_key` not found.
+1. `404` requested `identity_key` has been revoked.
 1. `415` badly formatted request body.
 1. `200` request succeeded. The body below is returned.
 1. `205` request succeeded. Must produce and upload more prekeys. The body below is returned.
