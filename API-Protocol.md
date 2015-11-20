@@ -17,8 +17,10 @@ Body (application/octet-stream):
 ##### Returns:
 
 1. `200` request succeeded.
-1. `401` invalid authentication credentials.
-1. `415` badly formatted JSON.
+1. `401` invalid authentication credentials (bad signature)
+1. `409` invalid authentication credentials (stale timestamp)
+1. `422` invalid authentication credentials (identityKey & deviceId already exist)
+1. `415` badly formatted request body.
 
 ## Update Prekeys (must already be registered)
 This api adds the prekeys included in the body to an already registered device
@@ -37,8 +39,12 @@ Body (application/octet-stream):
 ##### Returns:
 
 1. `200` request succeeded.
-1. `401` invalid authentication credentials.
-1. `415` badly formatted JSON.
+1. `401` invalid authentication credentials (bad signature)
+1. `404` invalid authentication credentials (identityKey & deviceId not registered)
+1. `409` invalid authentication credentials (stale timestamp)
+1. `410` invalid authentication credentials (key revoked)
+1. `415` badly formatted request body.
+
 
 
 
@@ -49,6 +55,19 @@ POST /api/v1/key/addDevice
 Authorization: basic_auth
 ````
 
+## Delete device from key server
+This api removes a device and its prekeys from an associated identity key. If the last device is deleted, then the identity key is revoked.
+```
+DELETE /api/v1/key/
+Authorization: basic_auth
+````
+##### Returns:
+
+1. `200` request succeeded.
+1. `401` invalid authentication credentials (bad signature)
+1. `404` invalid authentication credentials (identityKey & deviceId not registered)
+1. `409` invalid authentication credentials (stale timestamp)
+1. `410` invalid authentication credentials (key revoked)
 
 # Sending Messages
 ## Getting a recipient's PreKey
@@ -68,11 +87,13 @@ Body (application/json):
 1. `identity_key` is a base64 encoded Curve25519 public key that belongs to the user who's key you are fetching. Each client should have a single identity key generated at install time.
 
 ##### Returns:
-
-1. `401` invalid authentication credentials.
-1. `413` rate limit exceeded.
-1. `404` unknown/unregistered number.
-1. `200` request succeeded. The structure below is returned.
+1. `401` invalid authentication credentials (bad signature)
+1. `404` invalid authentication credentials (identityKey & deviceId not registered)
+1. `409` invalid authentication credentials (stale timestamp)
+1. `410` invalid authentication credentials (key revoked)
+1. `415` badly formatted request body.
+1. `200` request succeeded. The body below is returned.
+1. `205` request succeeded. Must produce and upload more prekeys. The body below is returned.
 ```
  <Prekeys protobuf structure> 
 ```
@@ -110,32 +131,15 @@ Body (application/json):
 
 ##### Returns:
 
-1. `401` invalid authentication credentials.
-1. `409` mismatched devices.
-1. `410` stale devices.
-1. `413` rate limit exceeded.
-1. `415` badly formatted JSON.
 1. `200` request succeeded.
+1. `205` request succeeded. Must produce and upload more prekeys.
+1. `401` invalid authentication credentials (bad signature)
+1. `404` invalid authentication credentials (identityKey & deviceId not registered)
+1. `409` invalid authentication credentials (stale timestamp)
+1. `410` invalid authentication credentials (key revoked)
+1. `415` badly formatted request body.
+1. //add error code for invalid recipient idkey|did
 
-##### 409 Mismatched Devices:
-
-This return code indicates that the devices in `messages` do not match the registered devices for `destination_number`. The response body indicates the mismatch:
-
-```
-{
-  missingDevices: [{missing_device_id}, {another_missing_device_id}, ...],
-  extraDevices: [{device_id_doesnt_exist}, ...]
-}
-```
-##### 410 Stale Devices:
-
-This return code indicates that a target device has re-installed and the requesting client is sending a message for a stale session. The response body indicates which devices are effected:
-
-```
-{
-  staleDevices: [{stale_device_id}, ...]
-}
-```
 ##Receiving a message
 
 # basic_auth
