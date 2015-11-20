@@ -139,3 +139,7 @@ This return code indicates that a target device has re-installed and the request
 ##Receiving a message
 
 # basic_auth
+#####username
+The username is of the form `base64(identityKey)|deviceId` where `base64(identityKey)` is your longterm public key base 64 encoded and deviceId is the device ID of the device you are making the request from.
+#####password
+The password is of the form `timestamp|signature(timestamp)`where `timestamp` is the current unix time and `signature(timestamp)` is a signature of the unix time from your longterm private key.
