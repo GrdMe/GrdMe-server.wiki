@@ -17,9 +17,11 @@ Body (application/octet-stream):
 ##### Returns:
 
 1. `200` request succeeded.
-1. `401` invalid authentication credentials (bad signature)
-1. `409` invalid authentication credentials (stale timestamp)
-1. `422` invalid authentication credentials (identityKey & deviceId already exist)
+1. `401, signature` invalid authentication credentials (bad signature)
+1. `401, time` invalid authentication credentials (stale timestamp)
+    * this response will also include the server's unix time in the header `Server-Time`
+1. `401, registered` invalid authentication credentials (identityKey & deviceId already registered)
+1. `401, badly formed credentials` invalid authentication credentials (basic_auth username & password missing or malformed)
 1. `415` badly formatted request body.
 
 ## Update Prekeys (must already be registered)
@@ -39,10 +41,12 @@ Body (application/octet-stream):
 ##### Returns:
 
 1. `200` request succeeded.
-1. `401` invalid authentication credentials (bad signature)
-1. `404` invalid authentication credentials (identityKey & deviceId not registered)
-1. `409` invalid authentication credentials (stale timestamp)
-1. `410` invalid authentication credentials (key revoked)
+1. `401, signature` invalid authentication credentials (bad signature)
+1. `401, time` invalid authentication credentials (stale timestamp)
+    * this response will also include the server's unix time in the header `Server-Time`
+1. `401, not registered` invalid authentication credentials (identityKey & deviceId not registered)
+1. `401, badly formed credentials` invalid authentication credentials (basic_auth username & password missing or malformed)
+1. `401, revoked` invalid authentication credentials (identityKey revoked)
 1. `415` badly formatted request body.
 
 
@@ -64,10 +68,12 @@ Authorization: basic_auth
 ##### Returns:
 
 1. `200` request succeeded.
-1. `401` invalid authentication credentials (bad signature)
-1. `404` invalid authentication credentials (identityKey & deviceId not registered)
-1. `409` invalid authentication credentials (stale timestamp)
-1. `410` invalid authentication credentials (key revoked)
+1. `401, signature` invalid authentication credentials (bad signature)
+1. `401, time` invalid authentication credentials (stale timestamp)
+    * this response will also include the server's unix time in the header `Server-Time`
+1. `401, not registered` invalid authentication credentials (identityKey & deviceId not registered)
+1. `401, badly formed credentials` invalid authentication credentials (basic_auth username & password missing or malformed)
+1. `401, revoked` invalid authentication credentials (identityKey revoked)
 
 # Sending Messages
 ## Getting a recipient's PreKey
@@ -87,10 +93,12 @@ Body (application/json):
 1. `identity_key` is a base64 encoded Curve25519 public key that belongs to the user who's key you are fetching. Each client should have a single identity key generated at install time.
 
 ##### Returns:
-1. `401` invalid authentication credentials (bad signature)
-1. `404` invalid authentication credentials (identityKey & deviceId not registered)
-1. `409` invalid authentication credentials (stale timestamp)
-1. `410` invalid authentication credentials (key revoked)
+1. `401, signature` invalid authentication credentials (bad signature)
+1. `401, time` invalid authentication credentials (stale timestamp)
+    * this response will also include the server's unix time in the header `Server-Time`
+1. `401, not registered` invalid authentication credentials (identityKey & deviceId not registered)
+1. `401, badly formed credentials` invalid authentication credentials (basic_auth username & password missing or malformed)
+1. `401, revoked` invalid authentication credentials (identityKey revoked)
 1. `415` badly formatted request body.
 1. `200` request succeeded. The body below is returned.
 1. `205` request succeeded. Must produce and upload more prekeys. The body below is returned.
@@ -133,10 +141,12 @@ Body (application/json):
 
 1. `200` request succeeded.
 1. `205` request succeeded. Must produce and upload more prekeys.
-1. `401` invalid authentication credentials (bad signature)
-1. `404` invalid authentication credentials (identityKey & deviceId not registered)
-1. `409` invalid authentication credentials (stale timestamp)
-1. `410` invalid authentication credentials (key revoked)
+1. `401, signature` invalid authentication credentials (bad signature)
+1. `401, time` invalid authentication credentials (stale timestamp)
+    * this response will also include the server's unix time in the header `Server-Time`
+1. `401, not registered` invalid authentication credentials (identityKey & deviceId not registered)
+1. `401, badly formed credentials` invalid authentication credentials (basic_auth username & password missing or malformed)
+1. `401, revoked` invalid authentication credentials (identityKey revoked)
 1. `415` badly formatted request body.
 1. //add error code for invalid recipient idkey|did
 
