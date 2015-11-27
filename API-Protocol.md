@@ -140,9 +140,6 @@ Body (application/json):
 1. `body` is a protocol buffer containing the encrypted message.
 
 ##### Returns:
-
-1. `200` request succeeded.
-1. `205` request succeeded. Must produce and upload more prekeys.
 1. `401, signature` invalid authentication credentials (bad signature)
 1. `401, time` invalid authentication credentials (stale timestamp)
     * this response will also include the server's unix time in the header `Server-Time`
@@ -150,7 +147,21 @@ Body (application/json):
 1. `401, badly formed credentials` invalid authentication credentials (basic_auth username & password missing or malformed)
 1. `401, revoked` invalid authentication credentials (identityKey revoked)
 1. `415` badly formatted request body.
-1. //add error code for invalid recipient idkey|did
+1. `200` request succeeded. The body below is returned
+1. `205` request succeeded. Must produce and upload more prekeys. The body below is returned.
+```
+{
+    messagesQueued : 0,
+    keysNotFound : [],
+    revokedKeys : [],
+    missingDevices : []
+}
+```
+1. `messagesQueued` is the number of messages (a different message pre recipient/device) that have been successfully queued
+1. `keysNotFound` is an array of recipients who's `indentityKey` was not found in the database. It contains 0 or more strings of the form `<indentityKey>|<deviceId>`.
+1. `revokedKeys` is an array of recipients who's `indentityKey` has been revoked. It contains 0 or more strings of the form `<indentityKey>|<deviceId>`.
+1. `missingDevices` is an array of recipients who's `indentityKey` does not contain the associated `deviceId`. It contains 0 or more strings of the form `<indentityKey>|<deviceId>`.
+
 
 ##Receiving a message
 
