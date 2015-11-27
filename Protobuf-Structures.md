@@ -11,8 +11,9 @@ message KeyPair {
 
 // singular prekey structure containing keypairs
 message Prekey {
-    optional int32 id = 1;
-    optional KeyPair keyPair = 2;
+    optional string deviceId = 1;
+    optional int32 id = 2;
+    optional KeyPair keyPair = 3;
 }
 
 
@@ -29,6 +30,7 @@ The `Prekeys` structure involves 3 nested structures (including itself).
     1. a `private` key of type `bytes`
     1. NOTE: both fields are optional, so it is not required to share both parts of a key, this is just the most flexible structure
 1. The second `Prekey` structure represents a single prekey. It consists of:
+    1. a `deviceId` field of type `string`
     1. an `id` field of type `int32`
     1. a `keyPair` field that is a `KeyPair` structure (described above)
 1. The third `Prekeys` structure represents a list of prekeys that the client sends to the server. It consists of:
