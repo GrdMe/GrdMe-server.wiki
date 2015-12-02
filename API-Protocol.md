@@ -7,12 +7,33 @@ This api registers your long-term identity key, your device, and the device's pr
 POST /api/v1/key/initial
 Authorization: basic_auth
 
-Body (application/octet-stream):
-    <Prekeys protobuf structure>
+Body (application/json):
+{
+  lastResortKey : {
+                    id : `keyId`,
+                    keyPair : {
+                                public : `publicKey`,
+                                private : `privateKey`
+                              }
+                  },
+  prekeys : [
+              {
+                id : `keyId`,
+                keyPair : {
+                            public : `publicKey`,
+                            private : `privateKey`
+                          }
+              },
+              ...
+            ]
+}
 ```
 
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
-1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures). The server expects the body to be of type `application/octet-stream`
+1. `keyId` is an integer that is the prekey's id. It is created by the axolotl library.
+1. `publicKey` is a base64 encoded string from the keyPair's public array buffer
+1. `privateKey` is a base64 encoded string from the keyPair's private array buffer
+
 
 ##### Returns:
 
