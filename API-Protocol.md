@@ -10,18 +10,18 @@ Authorization: basic_auth
 Body (application/json):
 {
   lastResortKey : {
-                    id : `keyId`,
+                    id : "{keyId}",
                     keyPair : {
-                                public : `publicKey`,
-                                private : `privateKey`
+                                public : "{publicKey}",
+                                private : "{privateKey}"
                               }
                   },
   prekeys : [
               {
-                id : `keyId`,
+                id : "{keyId}",
                 keyPair : {
-                            public : `publicKey`,
-                            private : `privateKey`
+                            public : "{publicKey}",
+                            private : "{privateKey}"
                           }
               },
               ...
@@ -126,11 +126,22 @@ Body (application/json):
 1. `200` request succeeded. The body below is returned.
 1. `205` request succeeded. Must produce and upload more prekeys. The body below is returned.
 ```
- <Prekeys protobuf structure> 
+{
+  "{deviceId}" : {
+                id : "{keyId}",
+                keyPair : {
+                            public : "{publicKey}",
+                            private : "{privateKey}"
+                          }
+               },
+   ... 
+} 
 ```
 
-1. `Prekeys protobuf structure` is protobuf structure that is defined [here](https://github.com/grdme/grd.me-server/wiki/Protobuf-Structures).
-    * In this response, the the `lastResortKey` field of the `Prekeys` protbuf will be null, and the `prekeys` field will contain one prekey for each device that belongs to the `identity_key`
+1. `deviceId` is the device id to which the perky belongs. There will be a key/value pair for every device associated with the requested `identity_key`
+1. `keyId` is an integer that is the prekey's id. It is created by the axolotl library.
+1. `publicKey` is a base64 encoded string from the keyPair's public array buffer
+1. `privateKey` is a base64 encoded string from the keyPair's private array buffer
 
 ## Submitting a message
 
