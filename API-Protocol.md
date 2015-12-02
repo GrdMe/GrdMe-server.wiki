@@ -155,11 +155,11 @@ Body (application/json):
                headers: [
                         {
                          recipient : "{identityKey|deviceId}", //string
-                         messageHeader: "{message_header}" //protobuf
+                         messageHeader: "{message_header}" //string
                         },
                         ...
                        ]    
-               body: "body", //protobuf
+               body: "{body}", //string
              },
              ...,
             ]
