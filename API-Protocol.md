@@ -168,8 +168,8 @@ Body (application/json):
 1. The body consists of an array of messages
 1. A message consists of an array of headers (one for each recipient of the message) and a body (one per message)
 1. `identityKey|deviceId` is the concatenation of a recipient's base64 encoded long-term public key, the '|' character, and the deviceId of the device to which this message is being sent.
-1. `message_header`is a protocol buffer that is unique to each recipient.
-1. `body` is a protocol buffer containing the encrypted message.
+1. `message_header`is a base64 encoded string that is unique to each recipient.
+1. `body` is a base64 encoded string containing the encrypted message.
 
 ##### Returns:
 1. `401, signature` invalid authentication credentials (bad signature)
