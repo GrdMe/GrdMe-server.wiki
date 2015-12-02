@@ -138,7 +138,7 @@ Body (application/json):
 } 
 ```
 
-1. `deviceId` is the device id to which the perky belongs. There will be a key/value pair for every device associated with the requested `identity_key`
+1. `deviceId` is the device id to which the prekey belongs. There will be a key/value pair for every device associated with the requested `identity_key`
 1. `keyId` is an integer that is the prekey's id. It is created by the axolotl library.
 1. `publicKey` is a base64 encoded string from the keyPair's public array buffer
 1. `privateKey` is a base64 encoded string from the keyPair's private array buffer
