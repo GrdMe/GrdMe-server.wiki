@@ -26,4 +26,14 @@
         });
         ```
 
-   1. The server will push a `not authorized` message
+   1. The server will push a `not authorized` message. This message will include data that will detail why authorization failed and help the client make a valid request on subsequent attempts. This message can be received in the following way:
+
+        ```javascript
+        socket.on('not authorized', function(data) {
+            var reasonForFailure = data.message;
+            if (reasonforfailure == "time") {
+                var serverTime = data.serverTime;
+            }
+            //procede based on reasonForFailure
+        });
+        ```
