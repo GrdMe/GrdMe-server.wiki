@@ -61,3 +61,5 @@ socket.on('message', function(messageData) {
     // ...    
 });
 ```
+* `messageData.header` is a base64 encoded string that contains the header of the out-band message
+* `messageData.body` is a base64 encoded string that contains the body of the out-band message
