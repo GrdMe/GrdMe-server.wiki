@@ -44,3 +44,20 @@
             * `"signature"` indicates that the signature submitted as part of `auth_password` could not be verified
             * `"not registered"` indicates that the identityKey/deviceId combo submitted as `auth_username` has not yet been registered with the key server
             * `"time"` indicates that the timestamp submitted as part of `auth_password` is either out of sync with the server or too stale to accept. In this case, there is also a `data.serverTime` value which contains a timestamp from the server in unix time as an integer. This timestamp can be signed to create a valid password.
+
+
+
+#Receive Messages
+Once a connection is created and the client is authorized successfully, messages are received in the following way:
+```javascript
+socket.on('message', function(messageData) {
+    //confirm reception of message
+    socket.emit('recieved', {messageId: messageData.id});
+    
+    var messageHeader = messageData.header; //same header that was sent to server
+    var messageBody = messageData.body;     //same body that was sent to server
+
+    // do something with messageData here
+    // ...    
+});
+```
