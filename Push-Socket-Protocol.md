@@ -34,6 +34,13 @@
             if (reasonforfailure == "time") {
                 var serverTime = data.serverTime;
             }
-            //procede based on reasonForFailure
+            //proceede based on reasonForFailure
         });
         ```
+
+        * `data.message` can take the following values:
+            * `"badly formed credentials"` indicates that the submitted `auth_username` and/or `auth_password` were missing or had the wrong format
+            * `"revoked"` indicates that the identity key submitted as part of `auth_username` has been revoked
+            * `"signature"` indicates that the signature submitted as part of `auth_password` could not be verified
+            * `"not registered"` indicates that the identityKey/deviceId combo submitted as `auth_username` has not yet been registered with the key server
+            * `"time"` indicates that the timestamp submitted as part of `auth_password` is either out of sync with the server or too stale to accept. In this case, there is also a `data.serverTime` value which contains a timestamp from the server in unix time as an integer. This timestamp can be signed to create a valid password.
