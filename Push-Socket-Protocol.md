@@ -4,7 +4,7 @@
 ```javascript
 var socket = ioClient.connect({"server_url"});
 ```
-1. Once a connection is established, push the clients authentication credentials to the server with message title `"authentication"`
+2. Once a connection is established, push the clients authentication credentials to the server with message title `"authentication"`
 ```javascript
 socket.on('connect', function (data) {
     socket.emit('authentication', { username:{"auth_username"}, password:{"auth_password"};
