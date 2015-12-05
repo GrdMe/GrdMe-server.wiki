@@ -18,5 +18,10 @@
     * `auth_password` is of the form `timestamp|signature(timestamp)` where timestamp is the current unix time as an integer and signature(timestamp) is a signature of the unix time from your longterm private key. 
 
 3. After pushing the `authentication` message and credentials, the client will receive one of two responses back from the server:
-   1. The server will push an `authorized` message
+   1. The server will push an `authorized` message. It is not necessary to take further action upon receipt of this message, but it is provided as a notification that authorization succeeded. It can be received in the following way:
+        ```javascript
+        socket.on('authorized', function(data) {
+            //lets you know that socket.emit('authentication'... was successful
+        });
+        ```
    1. The server will push a `not authorized` message
