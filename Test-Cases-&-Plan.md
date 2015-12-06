@@ -3,6 +3,7 @@ The server is tested using the [jasmine-node testing framework](https://github.c
 
 #Test Cases
 The test cases, in each file, follow the same structure. 
+
 1. Axolotl prekeys, identityKeys, and authorization credentials are generated.
 1. Authorization is attempted with valid credentials before registration, and is expected to fail.
 1. The valid credentials are registered with the server.
