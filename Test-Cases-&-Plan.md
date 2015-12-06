@@ -1,5 +1,5 @@
 #Test Plan
-The server is tested using the [jasmine-node testing framework](https://github.com/mhevery/jasmine-node). In the /spec folder of the source code, there is a file containing tests for the APIs of the server (routeSpec.js), a file containing tests for the push sockets of the server (socketSpec.js), and a file containing functions that generate keys and authentication credentials to be used in testing (axolotlTestGenerator.js). Find all the testing code [here](https://github.com/grdme/grd.me-server/tree/master/spec).
+The server is tested using the [jasmine-node testing framework](https://github.com/mhevery/jasmine-node) with the help of [SuperTest](https://github.com/visionmedia/supertest). In the /spec folder of the source code, there is a file containing tests for the APIs of the server (routeSpec.js), a file containing tests for the push sockets of the server (socketSpec.js), and a file containing functions that generate keys and authentication credentials to be used in testing (axolotlTestGenerator.js). Find all the testing code [here](https://github.com/grdme/grd.me-server/tree/master/spec).
 
 #Test Cases
 The test cases, in each file, follow the same structure. 
