@@ -1,5 +1,5 @@
 **NOTE:** Sockets are implemented using socket.io. For documentation beyond the protocol structure, visit [http://socket.io/docs/](http://socket.io/docs/)
-#Connect to Server
+#Connect to Server from the Client
 1. Open a connection with the server
 
      ```javascript
