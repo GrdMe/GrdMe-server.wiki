@@ -47,7 +47,7 @@
 
 
 
-#Receive Messages
+#Receive Messages from the Server
 Once a connection is created and the client is authorized successfully, messages are received in the following way:
 ```javascript
 socket.on('message', function(messageData) {
