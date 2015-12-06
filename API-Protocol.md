@@ -11,18 +11,14 @@ Body (application/json):
 {
   lastResortKey : {
                     id : "{keyId}",
-                    keyPair : {
-                                public : "{publicKey}",
-                                private : "{privateKey}"
-                              }
+                    signature : "{signature}",
+                    preKey : "{publicKey}",
                   },
   prekeys : [
               {
                 id : "{keyId}",
-                keyPair : {
-                            public : "{publicKey}",
-                            private : "{privateKey}"
-                          }
+                signature : "{signature}",
+                preKey : "{publicKey}",
               },
               ...
             ]
@@ -31,8 +27,8 @@ Body (application/json):
 
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
 1. `keyId` is an integer that is the prekey's id. It is created by the axolotl library.
+1. `signature' is a base64 encoded string of the signature of the public key, signed by the client's long term identity key.
 1. `publicKey` is a base64 encoded string from the keyPair's public array buffer
-1. `privateKey` is a base64 encoded string from the keyPair's private array buffer
 
 
 ##### Returns:
@@ -56,18 +52,14 @@ Body (application/json):
 {
   lastResortKey : {
                     id : "{keyId}",
-                    keyPair : {
-                                public : "{publicKey}",
-                                private : "{privateKey}"
-                              }
+                    signature: "{signature}",
+                    preKey : "{publicKey}"
                   },
   prekeys : [
               {
                 id : "{keyId}",
-                keyPair : {
-                            public : "{publicKey}",
-                            private : "{privateKey}"
-                          }
+                signature : "{signature}",
+                preKey : "{publicKey}"
               },
               ...
             ]
@@ -76,8 +68,8 @@ Body (application/json):
 
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
 1. `keyId` is an integer that is the prekey's id. It is created by the axolotl library.
+1. `signature' is a base64 encoded string of the signature of the public key, signed by the client's long term identity key.
 1. `publicKey` is a base64 encoded string from the keyPair's public array buffer
-1. `privateKey` is a base64 encoded string from the keyPair's private array buffer
 
 ##### Returns:
 
