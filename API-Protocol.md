@@ -216,6 +216,7 @@ Body (application/json):
 
 
 ##Receiving a message
+See [Push Socket Protocol wiki page](https://github.com/grdme/grd.me-server/wiki/Push-Socket-Protocol).
 
 # basic_auth
 #####username
