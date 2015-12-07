@@ -118,7 +118,7 @@ GET /api/v1/key/"{identity_key}"
 Authorization: basic_auth
 ```
 1. basic_auth credentials are described [here](https://github.com/grdme/grd.me-server/wiki/API-Protocol#basic_auth)
-1. `identity_key` is a base64 encoded Curve25519 public key that belongs to the user who's key you are fetching. Each client should have a single identity key generated at install time. ****NOTE:** in this context, the base64 string must be escaped and made url safe
+1. `identity_key` is a base64 encoded Curve25519 public key that belongs to the user who's key you are fetching. Each client should have a single identity key generated at install time. **NOTE:** in this context, the base64 string must be escaped and made url safe
 
 ##### Returns:
 1. `401, signature` invalid authentication credentials (bad signature)
